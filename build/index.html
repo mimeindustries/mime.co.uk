@@ -3,26 +3,10 @@ layout: default
 title: Mirobot
 ---
 
-<section>
-  <div class="inner">
-    <h2 class="start">Pick your kit to start building...</h2>
-  </div>
-</section>
-
-<div id="products">
-  <div id="mearmProduct" class="product">
-    <div class="insert">
-      <a href="./mearm/"><img src="/assets/mearm/logo.svg" alt="MeArm" /></a>
-      <p><a href="./mearm/">MeArm is a build-it-yourself robotic arm. Once you've built it, control it directly with a joystick or program it via an Arduino or Raspberry Pi.</a></p>
-      <a href="./mearm/" class="button">Start Building 	&raquo;</a>
-    </div>
-  </div>
-
-  <div id="mirobotProduct" class="product">
-    <div class="insert">
-      <a href="./mirobot/"><img src="/assets/mirobot/logo.svg" alt="Mirobot" /></a>
-      <p><a href="./mirobot/">Mirobot is a build-it-yourself drawing robot kit. Put it together then use WiFi to program it straight from your browser.</a></p>
-      <a href="./mirobot/" class="button">Start Building 	&raquo;</a>
-    </div>
+<div id="products" class="inner">
+  <h1>Pick your kit to start building</h1>
+  <div class="cards">
+    {% include product-card.html href="/build/mearm/" name="MeArm" image="/assets/mearm/mearm-pi-product.jpg" text="MeArm is a build-it-yourself robotic arm. Once you've built it, control it directly with a joystick or program it via an Arduino or Raspberry Pi." more="Start building" %}
+    {% include product-card.html href="/build/mirobot/" name="Mirobot" image="/assets/mirobot/product-shot.jpg" text="Mirobot is a build-it-yourself drawing robot kit. Put it together then use WiFi to program it straight from your browser." more="Start building" %}
   </div>
 </div>

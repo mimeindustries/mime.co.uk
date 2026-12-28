@@ -1,0 +1,104 @@
+.button {
+  display: inline-block;
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 10px;
+  background: $mime-orange;
+  color: $ink;
+  font: 700 17px/1.3 $bodyfont;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s;
+
+  &:hover { background: $highlight-dark; color: $ink; }
+
+  &.quiet {
+    background: transparent;
+    box-shadow: inset 0 0 0 2px $ink;
+    &:hover { background: $ink; color: #FFF; }
+  }
+}
+header .button { padding: 9px 20px; }
+section.darkblue a.button { color: $ink; }
+
+/* Photo banner with the page title */
+.imgbox {
+  display: flex;
+  align-items: flex-end;
+  min-height: 300px;
+  height: 46vh;
+  max-height: 520px;
+  background: $ink center / cover no-repeat;
+
+  .inner {
+    width: 100%;
+    max-width: none;
+    padding: 110px 24px 32px;
+    background: linear-gradient(to top, rgba($ink, 0.92), rgba($ink, 0.6) 50%, rgba($ink, 0));
+  }
+  h2 {
+    max-width: 1080px;
+    margin: 0 auto;
+    color: #FFF;
+    font-size: clamp(32px, 5vw, 56px);
+  }
+}
+#home2 { background-image: url('/assets/bg/mirobotPattern.jpg'); }
+#about .imgbox { background-image: url('/assets/bg/about.jpg'); }
+#buildMirobot .imgbox { background-image: url('/assets/bg/buildMirobot.jpg'); }
+#buildMearm .imgbox { background-image: url('/assets/bg/buildMearm.jpg'); }
+#contactImg { background-image: url('/assets/bg/contact.jpg'); }
+#teach { background-image: url('/assets/bg/kids.jpg'); background-position: center 30%; }
+#apps { background-image: url('/assets/bg/apps.jpg'); }
+#notfound { background-image: url('/assets/bg/mearmLeader.jpg'); }
+
+/* Product cards: two large, then three across */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 24px;
+
+  @media all and (max-width: $small) { display: block; }
+}
+.card {
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid $line;
+  border-radius: $radius;
+  background: #FFF;
+  color: $text;
+  text-decoration: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+
+  &:nth-child(-n+2) { grid-column: span 3; }
+
+  &:hover {
+    border-color: $mime-light-blue;
+    box-shadow: 0 10px 28px rgba($ink, 0.1);
+    color: $text;
+    .more { text-decoration: underline; }
+  }
+  .photo {
+    height: 270px;
+    padding: 18px;
+    background: $tint;
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+  }
+  .details {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 24px;
+  }
+  p { flex: 1; margin: 8px 0 16px; }
+  .more { color: $link; font-weight: 700; }
+
+  @media all and (max-width: $small) { margin-bottom: 20px; }
+}

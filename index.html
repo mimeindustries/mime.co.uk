@@ -3,111 +3,86 @@ layout: default
 title: Home
 ---
 
-<!--div id="announce">
-  <em>Breaking News:</em> Mirobot and MeArm are now Mime Industries! <a href="/blog/2016/09/22/introducing-mime-industries/">Learn More ></a>
-</div-->
-<div id="home">
-  <section id="leader">
-    <div id="mirobotLeader" class="imgbox ss-slide">
-      <div class="inner">
-        <h2 class="headline">Learn to program with Mirobot</h2>
-        <h2 class="headline">The build-it-yourself WiFi drawing robot</h2><br />
-        <a href="/products/mirobot/" class="button">Learn more ></a>
-      </div>
+<section id="hero">
+  <div class="inner">
+    <div>
+      <h1>Build-it-yourself robotics kits that inspire without words.</h1>
+      <p>Create an amazing robot, learn about science, technology, engineering, maths and programming.</p>
+      <a href="/products/" class="button">See the kits</a>
+      <a href="https://shop.mearm.com/" class="button quiet">Buy</a>
     </div>
-    <div id="mearmLeader" class="imgbox ss-slide">
-      <div class="inner">
-        <h2 class="headline">Build your own Robot Arm</h2>
-        <h2 class="headline">Program it with Arduino or Raspberry Pi</h2><br />
-        <a href="/products/mearm/" class="button">Learn more ></a>
-      </div>
-    </div>
-    <div class="paginator">
-      <span class="ss-index"></span>
-    </div>
-	</section>
+    <img src="/assets/bg/mearmLeader.jpg" alt="MeArm robot arms in red, yellow and blue with their controllers" />
+  </div>
+</section>
 
-	<section id="intro">
-		<div class="inner">
-			<p>Build-it-yourself robotics kits that inspire without words.</p>
-			<p>Create an amazing robot, learn about science, technology, engineering, maths and programming.</p>
-		</div>
-	</section>
+<section id="kits">
+  <div class="inner">
+    <h2>Pick your robot</h2>
+    {% include product-cards.html %}
+  </div>
+</section>
 
-	<div id="home2" class="imgbox">
-	  <img src="/assets/img/making-thinking.svg" />
-	</div>
-
-	<section id="testimonials">
-		<div class="inner">
-			<div class="ss-slide ss-hidden">
-				<blockquote>
-					<p>Educational technology is tricky to get right. Mirobot is smart in all sorts of subtle ways – I’m tremendously impressed with the thought and care that continues to go into it.</p>
-					<cite>Jonathan Sanderson - Think Physics, Northumbria University</cite>
-				</blockquote>
-			</div>
-			<div class="ss-slide ss-hidden">
-				<blockquote>
-					<p>MeArm was a great hit and thank you!  Two of my students are now considering engineering as a future which was not on their radar before this.</p>
-					<cite>Robert C Robinson - Technology Teacher, Kelowna Christian School</cite>
-				</blockquote>
-			</div>
-			<div class="ss-slide ss-hidden">
-				<blockquote>
-					<p>Students love the Mirobots they build - getting direct feedback from programming shapes is very engaging, particularly for the tactile and kinaesthetic learners.</p>
-					<cite>Arjen Lentz - Chief Explorer, OpenSTEM Pty Ltd</cite>
-				</blockquote>
-			</div>
-			<div class="ss-slide ss-hidden">
-				<blockquote>
-					<p>The Mirobot is a fantastic tool to bring robot design and construction right into the classroom.  The online building instructions were incredibly helpful and the straight forward programming language, used through iPads, allowed the children to operate the robots.  It’s great to see ‘awe and wonder’ back in the classroom.</p>
-					<cite>Ian Chandler - Year 6 Teacher, Hollybush Primary School</cite>
-				</blockquote>
-			</div>
-			<div class="ss-slide ss-hidden">
-				<blockquote>
-					<p>I am a grown man who built a robot arm in his office and I was giddy as heck while making this. I don’t have kids, but I’d bet money our son would love this.</p>
-					<cite>Eric Ravenscraft - Senior Writer, Lifehacker</cite>
-				</blockquote>
-			</div>
-			<div class="ss-slide ss-hidden">
-				<blockquote>
-					<p>Mirobot has made it possible for Maths With Robots to provide experiential learning for Shape and Space, Pythagoras Theorem and Trigonometry and lots more.</p>
-					<cite>Garry Redrup - Maths Educator, Maths With Robots</cite>
-				</blockquote>
-			</div>
-			<a href="#" class="ss-prev ss-index-number">&lt;</a>
-			<span class="ss-index"></span>
-			<a href="#" class="ss-next ss-index-number">&gt;</a>
-		</div>
-	</section>
-
-	<div id="home3" class="imgbox">
-	</div>
-
-	<section id="coverage" class="orange">
-		<div class="inner">
-			<h3>As seen on:</h3>
-			<ul>
-				<li><img src="/assets/home/bbc.gif" alt="BBC" /></li>
-				<li><img src="/assets/home/make.gif" alt="Make" /></li>
-				<li><img src="/assets/home/hackaday.gif" alt="Hack-a-Day" /></li>
-				<li><img src="/assets/home/lifehacker.gif" alt="Lifehacker" /></li>
-				<li><img src="/assets/home/google.gif" alt="Google" /></li>
-				<li><img src="/assets/home/mercury.gif" alt="Mercury" /></li>
-				<li><img src="/assets/home/rs.gif" alt="RS Designspark" /></li>
-				<li><img src="/assets/home/atmel.gif" alt="Atmel" /></li>
-				<li><img src="/assets/home/nott-post.gif" alt="Nottingham Post" /></li>
-				<li><img src="/assets/home/geek.gif" alt="Geek.com" /></li>
-				<li><img src="/assets/home/leics-mercury.gif" alt="Leicester Mercury" /></li>
-			</ul>
-		</div>
-	</section>
-
+<div id="home2" class="imgbox">
+  <img src="/assets/img/making-thinking.svg" alt="Making, thinking, coding, drawing" />
 </div>
-<script type="text/javascript">
 
-new Slideshow('leader', {order:'random', autoplayDelay: 15000});
-new Slideshow('testimonials', {order:'random'});
+<section id="testimonials">
+  <div class="inner">
+    <h2>What people say</h2>
+    <div class="quotes">
+      <blockquote>
+        <p>Educational technology is tricky to get right. Mirobot is smart in all sorts of subtle ways – I’m tremendously impressed with the thought and care that continues to go into it.</p>
+        <cite>Jonathan Sanderson - Think Physics, Northumbria University</cite>
+      </blockquote>
+      <blockquote>
+        <p>MeArm was a great hit and thank you!  Two of my students are now considering engineering as a future which was not on their radar before this.</p>
+        <cite>Robert C Robinson - Technology Teacher, Kelowna Christian School</cite>
+      </blockquote>
+      <blockquote>
+        <p>Students love the Mirobots they build - getting direct feedback from programming shapes is very engaging, particularly for the tactile and kinaesthetic learners.</p>
+        <cite>Arjen Lentz - Chief Explorer, OpenSTEM Pty Ltd</cite>
+      </blockquote>
+      <blockquote>
+        <p>The Mirobot is a fantastic tool to bring robot design and construction right into the classroom.  The online building instructions were incredibly helpful and the straight forward programming language, used through iPads, allowed the children to operate the robots.  It’s great to see ‘awe and wonder’ back in the classroom.</p>
+        <cite>Ian Chandler - Year 6 Teacher, Hollybush Primary School</cite>
+      </blockquote>
+      <blockquote>
+        <p>I am a grown man who built a robot arm in his office and I was giddy as heck while making this. I don’t have kids, but I’d bet money our son would love this.</p>
+        <cite>Eric Ravenscraft - Senior Writer, Lifehacker</cite>
+      </blockquote>
+      <blockquote>
+        <p>Mirobot has made it possible for Maths With Robots to provide experiential learning for Shape and Space, Pythagoras Theorem and Trigonometry and lots more.</p>
+        <cite>Garry Redrup - Maths Educator, Maths With Robots</cite>
+      </blockquote>
+    </div>
+  </div>
+</section>
 
-</script>
+<section id="classroom" class="yellow">
+  <div class="inner">
+    <img class="right" src="/assets/bg/mearmHome3.jpg" alt="A MeArm and its slider controller on a workshop table" />
+    <h2>Bring some robots into your classroom</h2>
+    <p>Both Mirobot and MeArm take a cross-curricular approach to learning, tying together design and technology, computing, mathematics and art.</p>
+    <a href="/education/" class="button quiet">For schools</a>
+    <hr />
+  </div>
+</section>
+
+<section id="coverage">
+  <div class="inner">
+    <h2>As seen on</h2>
+      <ul>
+        <li><img src="/assets/home/bbc.png" alt="BBC" /></li>
+        <li><img src="/assets/home/make.png" alt="Make" /></li>
+        <li><img src="/assets/home/hackaday.png" alt="Hack-a-Day" /></li>
+        <li><img src="/assets/home/lifehacker.png" alt="Lifehacker" /></li>
+        <li><img src="/assets/home/google.png" alt="Google" /></li>
+        <li><img src="/assets/home/mercury.png" alt="Mercury" /></li>
+        <li><img src="/assets/home/rs.png" alt="RS Designspark" /></li>
+        <li><img src="/assets/home/atmel.png" alt="Atmel" /></li>
+        <li><img src="/assets/home/nott-post.png" alt="Nottingham Post" /></li>
+        <li><img src="/assets/home/geek.png" alt="Geek.com" /></li>
+        <li><img src="/assets/home/leics-mercury.png" alt="Leicester Mercury" /></li>
+      </ul>
+  </div>
+</section>

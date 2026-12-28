@@ -1,0 +1,8 @@
+<a class="card" href="{{ include.href }}">
+  <div class="photo"><img src="{{ include.image }}" alt="" /></div>
+  <div class="details">
+    <h3>{{ include.name }}</h3>
+    <p>{{ include.text }}</p>
+    <span class="more">{{ include.more | default: "Learn more" }}</span>
+  </div>
+</a>
