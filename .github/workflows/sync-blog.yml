@@ -1,0 +1,32 @@
+# Copies new and edited posts from the MeArm shop blog once a day.
+# To run it straight away: Actions > Mirror MeArm blog > Run workflow.
+name: Mirror MeArm blog
+
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: sync-blog
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ruby ruby-nokogiri
+      - id: sync
+        run: /usr/bin/ruby bin/sync_blog
+      # Runs even if one post failed, so the others still go live
+      - if: always() && steps.sync.outcome != 'skipped'
+        run: |
+          git add _posts assets/blog
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Mirror posts from the MeArm blog'
+          git push

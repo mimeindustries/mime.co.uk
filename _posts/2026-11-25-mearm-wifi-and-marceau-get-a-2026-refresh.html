@@ -1,0 +1,70 @@
+---
+title: "MeArm WiFi and Marceau get a 2026 refresh"
+author: "Benjamin Gray"
+date: 2026-11-25 12:25:58 +0000
+layout: "post"
+canonical_url: "https://shop.mearm.com/blogs/news/mearm-wifi-and-marceau-get-a-2026-refresh"
+source_updated: "2026-11-25T12:25:58+00:00"
+sitemap: false
+image: "/assets/blog/2026-11-25-mearm-wifi-and-marceau-get-a-2026-refresh/main.jpg"
+description: "The MeArm WiFi board has been quietly doing its job since 2017: an ESP8266 that drives the four servos and serves a browser-based programming environment over its own WiFi network. Join the arm's network from a phone, tablet or laptop,…"
+excerpt: "<p>The MeArm WiFi board has been quietly doing its job since 2017: an ESP8266 that drives the four servos and serves a browser-based programming environment over its own WiFi network. Join the arm's network from a phone, tablet or laptop,…</p>"
+---
+<p>The <a href="https://shop.mearm.com/products/mearm-pocket-sized-robot-arm">MeArm WiFi</a> board has been quietly doing its job since 2017: an ESP8266 that drives the four servos and serves a browser-based programming environment over its own WiFi network. Join the arm's network from a phone, tablet or laptop, open a page, and you can drive it or program it in Blockly, JavaScript, Python or Snap! with nothing to install.</p>
+<p>The trouble is that the toolchain around it moved on. Arduino IDE 2.x, ESP8266 core 3.x, the deprecation of SPIFFS and the end of the old <code>me-no-dev</code> async libraries meant that building the firmware from source had become a frustrating experience. This week we pushed a set of updates to both the <strong>MeArm-Wifi</strong> library and <strong>Marceau</strong>, the library underneath it, and tagged them as <strong>1.0.0</strong>. Here's what changed and why.</p>
+<h2>What is Marceau?</h2>
+<p>Marceau is the shared foundation that grew out of <strong>Mi</strong>robot and <strong>Me</strong>Arm - <strong>Mime</strong>. It handles everything generic about a WiFi-controlled robot so that each product only has to describe what makes it different:</p>
+<ul>
+<li>a JSON command interpreter over serial and WebSocket</li>
+<li>the WiFi access point and captive portal</li>
+<li>a web server that serves files built into the firmware and from the flash filesystem</li>
+<li>a WebSocket server for live control and notifications</li>
+</ul>
+<p>The MeArm WiFi firmware adds its own commands on top (<code>moveJointsTo</code>, <code>openGrip</code>, <code>getServoState</code> and friends), and the same library also underpins the Mirobot.</p>
+<h2>Marceau 1.0.0: ESP32 support and a cleaner core</h2>
+<p>The headline change is that <strong>Marceau now targets ESP32 as well as ESP8266</strong>. It supports ESP32 Arduino core 2.x and 3.x, and the old AVR target has been dropped. This is the groundwork for moving our products onto ESP32 hardware.</p>
+<p>Along the way:</p>
+<ul>
+<li>
+<strong>Bundled async libraries removed.</strong> Marceau used to ship its own copies of ESPAsyncWebServer and ESPAsyncTCP, around ten thousand lines of vendored code. It now depends on the maintained ESP32Async libraries (ESP Async WebServer 3.6.0+, Async TCP 3.3.2+ on ESP32, ESP Async TCP 2.0.0+ on ESP8266). If you have the older <code>me-no-dev</code> versions installed, uninstall them so the compiler doesn't pick them up.</li>
+<li>
+<strong>LittleFS replaces SPIFFS.</strong> SPIFFS is deprecated, isn't power-loss safe, and has no upload plugin for IDE 2.x, which meant the apps on the filesystem were simply never found. Marceau now mounts LittleFS, and crucially it <strong>won't format the partition if the mount fails</strong>, so a bad upload can't wipe your flash. The serial console tells you plainly whether the filesystem mounted.</li>
+<li>
+<strong>WebSocket commands now run from <code>loop()</code>.</strong> Previously they ran on the network task, at the same time as your sketch's loop. Incoming messages are now queued in a small lock-free ring buffer (2 KB) and processed in <code>loop()</code>, so a quick <code>stop</code> can wait its turn behind a slow command, and commands never run where <code>delay()</code> isn't allowed.</li>
+<li>
+<strong>Bigger buffers.</strong> JSON and serial buffers are now 2 KB, and WebSocket replies are no longer cut off at 2 KB.</li>
+<li>
+<strong>Friendlier API.</strong> <code>setHostname()</code>, <code>setDefaultAPName()</code> and <code>notify()</code> accept <code>const char *</code>, so you can pass string literals directly, and serial replies go to whichever stream you passed to <code>enableSerial()</code>.</li>
+<li>
+<strong>A shared settings layout.</strong> The persistent settings structure now includes calibration, line-following and colour-sensor fields used by Artie, so one Marceau build serves both product families.</li>
+</ul>
+<p>There's also a solid batch of robustness fixes: crashes on malformed commands, buffer overflows from long <code>id</code> values or long SSIDs and passwords in <code>setConfig</code>, a <code>setConfig</code> crash when WiFi was off, a message without <code>cmd</code> stalling serial input, settings storage being two bytes short, and the default AP name occasionally being random on ESP32 (the MAC is now read from eFuse before WiFi starts).</p>
+<h2>MeArm-Wifi: building again on modern tools</h2>
+<p>The MeArm-Wifi library has been updated to use the new Marceau and to build cleanly on <strong>ESP8266 core 3.x</strong> with <strong>Arduino IDE 2.x</strong>:</p>
+<ul>
+<li>
+<strong>New <code>MeArm-Marceau.h</code> header.</strong> Sketches now <code>#include &lt;MeArm-Marceau.h&gt;</code>. The old header guard contained a hyphen, which isn't a valid macro name; that's fixed too.</li>
+<li>
+<strong>Discovery rewritten.</strong> The old discovery code used <code>espconn.h</code> from the legacy ESP8266 SDK, which clashes with lwIP2 in core 3.x. It now uses <code>AsyncClient</code>, stays non-blocking, skips a send while the previous one is still in flight, and gives up on a request that's been stuck for 20 seconds.</li>
+<li>
+<strong>Over-the-air updates updated.</strong> Core 3.x removed the old <code>ESPhttpUpdate</code> calls, so the library now uses the client-based versions. Update files will now live under <code>downloads.mearm.com/MeArm/WiFi/v2/</code>.</li>
+<li>
+<strong>Warning clean-up.</strong> An ambiguous <code>Wire.requestFrom()</code> call in the PCF8591 joystick driver has been fixed.</li>
+</ul>
+<p>The README has been rewritten from scratch with a full setup guide: board package and library versions, Flash Size settings, uploading the apps with the LittleFS plugin, and how to check from the serial monitor that everything mounted.</p>
+<h2>If you're upgrading an existing board</h2>
+<p>Because the filesystem format has changed, an existing board needs two uploads: the new firmware, then the <code>data</code> folder again as a <strong>LittleFS</strong> image. Use the same Flash Size setting for both (for example <code>4MB (FS:2MB OTA:~1019KB)</code>), or the filesystem won't mount. If you see <code>Mounted: NO</code> in the serial log, the data upload is missing or was made with a different layout. If you're building your own OTA UI image, build it with <code>mklittlefs</code>, not the old SPIFFS tool.</p>
+<h2>Known limitations</h2>
+<p>We'd rather be upfront about what isn't done yet:</p>
+<ul>
+<li>
+<strong>Access point mode only.</strong> Joining an existing WiFi network is still disabled in Marceau, so the arm always runs its own network and the <code>local.mearm.com</code> discovery service doesn't come into play. The station settings are still stored, ready for when this is switched back on. It's just commented out, so if you know what you're doing you can enable it.</li>
+<li>
+<strong>No authentication.</strong> Anyone who can join the arm's network can send it commands, so set an access point password with <code>setConfig</code>. See why we're on Access point mode only by default?</li>
+<li>
+<strong>The MeArm-Wifi library itself is still ESP8266-only</strong> for now. Marceau is ready for ESP32; the arm library will follow alongside the hardware update.</li>
+</ul>
+<h2>What's next</h2>
+<p>With Marceau running on ESP32, the next step is the MeArm WiFi hardware moving to ESP32, along with work on the browser UI that ships on the board. We'll share more as that comes together.</p>
+<p>Both repositories are on GitHub: <a href="https://github.com/mimeindustries/MeArm-Wifi">MeArm-Wifi</a> and <a href="https://github.com/mimeindustries/Marceau">Marceau</a>. Issues and pull requests are very welcome.</p>
+<p>Explore the <a href="https://shop.mearm.com/products/mearm-pocket-sized-robot-arm">MeArm WiFi robot arm kit</a>.</p>

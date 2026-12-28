@@ -1,0 +1,142 @@
+---
+title: "Raspberry Pi Pico USB Serial Communication with MicroPython (Beginner's Guide)"
+author: "Benjamin Gray"
+date: 2026-06-26 16:15:49 +0000
+layout: "post"
+canonical_url: "https://shop.mearm.com/blogs/news/raspberry-pi-pico-usb-serial-communication-with-micropython-beginners-guide"
+source_updated: "2026-06-26T17:26:33+01:00"
+sitemap: false
+image: "/assets/blog/2026-06-26-raspberry-pi-pico-usb-serial-communication-with-micropython-beginners-guide/main.jpg"
+description: "Communication is one of the most important skills for any robot. Whether you're sending commands, reading sensor data, or debugging your code, your robot needs a reliable way to talk to your computer."
+excerpt: "<p>Communication is one of the most important skills for any robot. Whether you're sending commands, reading sensor data, or debugging your code, your robot needs a reliable way to talk to your computer.</p>"
+---
+<p>Communication is one of the most important skills for any robot. Whether you're sending commands, reading sensor data, or debugging your code, your robot needs a reliable way to talk to your computer.</p>
+<p>One of the most useful features of the <strong>Raspberry Pi Pico</strong> is its built-in <strong>USB serial communication</strong>. Using <strong>MicroPython</strong>, you can easily send data between your PC (or Mac) and your Pico over a standard USB cable. This makes it simple to control hardware, monitor what's happening inside your programs, and eventually communicate with more advanced robots and devices.</p>
+<ul>
+<li>In this beginner-friendly tutorial, you'll learn how to:</li>
+<li>Communicate with a Raspberry Pi Pico over USB serial</li>
+<li>Send data from your computer to your Pico</li>
+<li>Process that data using MicroPython</li>
+<li>Send results back to your computer</li>
+<li>Control the Pico's built-in LED using serial commands</li>
+<li>Lay the foundations for controlling a robot from your PC</li>
+</ul>
+<h2>What You'll Need</h2>
+<p>The hardware requirements are refreshingly simple:</p>
+<ul>
+<li>Raspberry Pi Pico</li>
+<li>USB cable</li>
+<li>PC or Mac</li>
+</ul>
+<p>On the software side we'll use <a href="https://thonny.org/" title="Download Thonny at thonny.org"><strong>Thonny</strong></a>, which is one of the easiest ways to program a Raspberry Pi Pico with MicroPython. If you've already used a Pico before, you're probably ready to skip ahead to the code.</p>
+<p>Otherwise, install <a href="https://putty.org/index.html" title="Link to Putty a serial connection tool">Thonny</a>, connect your Pico, and we'll get everything set up before writing our first USB serial communication program.</p>
+<p>Once your software is installed we’ll start writing our super simple program to show us how communication works over usb or serial as we’ll call it (USB stands for universal serial bus)</p>
+<pre>import sys, select
+
+#https://docs.python.org/3/library/sys.html
+#https://docs.python.org/3/library/select.html
+
+#say something
+print("PICO READY to times your whole number by two")
+print("what is your number?")
+
+#set up our input method 
+poll = select.poll()
+poll.register(sys.stdin, select.POLLIN)
+buf = ""
+
+while True:
+    
+    if poll.poll(0):
+        ch = sys.stdin.read(1)
+        if ch:
+            if ch == "\n":
+                line = buf.strip()
+                buf = ""
+                if not line:
+                    continue
+
+                try:
+                    print("You said: ",line," two times that is ",(int(line)*2))  
+                except Exception as e:
+                    print("ERROR", e, ". You Wrote: ", line, "which means you didn't give me a whole number")
+            else:
+                buf += ch
+time.sleep(0.005)</pre>
+
+
+
+
+
+<p>This program essentially takes values from our stdin (standard input) which is our USB and passes it to the Pico, where we take whole numbers (int or integers), times them by two and send them back via the print command.</p>
+<p>Click to save your code as main.py on the Pico and then run your code. In the "Shell" section below you can see the welcome message we put in the code.  </p>
+<p><img src="/assets/blog/2026-06-26-raspberry-pi-pico-usb-serial-communication-with-micropython-beginners-guide/image-1.jpg" alt=""><br>Lets test our code by typing in the “Shell” section. Put in a whole number and it will return double what you told it. Put in anything else and it should give you an error message. In this example you can see I've given the code the number 569 and it's returned double, and when I've given it text it's shared a helpful error message.</p>
+<p><img src="/assets/blog/2026-06-26-raspberry-pi-pico-usb-serial-communication-with-micropython-beginners-guide/image-2.jpg" alt=""><br>Cool eh? Maybe it just seems like you’re typing on the Pico because you’re using the same programmer. </p>
+<p>Let’s try another program to communicate, one that we know won’t send new code. This is a cool little thing called Putty.</p>
+<p>Download and install Putty.</p>
+<p><img src="/assets/blog/2026-06-26-raspberry-pi-pico-usb-serial-communication-with-micropython-beginners-guide/image-3.jpg" alt=""> <br>Connect over serial by selecting your USB or COM port then type into the console. As before integers will come back doubled.</p>
+<p>Still not excited? Ok let’s control some hardware that’s exciting right?</p>
+<p>Picos have an inbuilt LED. With just a few lines of code we can toggle the LED every time we do the sum. </p>
+<p>You can either look at where the differences are and copy them into your code or cut and paste over the whole thing</p>
+<pre>import sys, select, time
+from machine import Pin
+
+#https://docs.python.org/3/library/sys.html
+#https://docs.python.org/3/library/select.html
+#https://docs.python.org/3/library/time.html
+#https://docs.micropython.org/en/latest/library/machine.html
+
+#say something
+print("PICO READY to times your whole number by two")
+print("what is your number?")
+
+#set up our input method 
+poll = select.poll()
+poll.register(sys.stdin, select.POLLIN)
+buf = ""
+
+#set up the LED
+
+led = Pin(25, Pin.OUT)
+
+while True:
+    
+    if poll.poll(0):
+        ch = sys.stdin.read(1)
+        if ch:
+            if ch == "\n":
+                line = buf.strip()
+                buf = ""
+                if not line:
+                    continue
+
+                try:
+                    print("You said: ",line," two times that is ",(int(line)*2))
+                    led.toggle()
+                except Exception as e:
+                    print("ERROR", e, ". You Wrote: ", line, "which means you didn't give me a whole number")
+            else:
+                buf += ch
+time.sleep(0.005)</pre>
+
+
+
+
+
+
+
+<p>Now update your code and every time you do the sums it will toggle your LED Off and On. That's the end of this mini tutorial. </p>
+<p><iframe src="https://www.youtube.com/embed/4r_SF5eV1KE" title="YouTube video player"></iframe></p>
+<p>In this tutorial you've learned the basics of <strong>USB serial communication</strong> with the <strong>Raspberry Pi Pico</strong> using <strong>MicroPython</strong>. You sent data from your computer to the Pico, processed it, and sent the results back over the same USB connection.</p>
+<p>You also used that communication to control the Pico's built-in LED, proving that serial data isn't just useful for printing text—it can be used to control real hardware.</p>
+<p>Although doubling a number isn't the most exciting application, the same technique is used in real robotics projects. Instead of sending numbers, you could send commands like:</p>
+<ul>
+<li><code>FORWARD</code></li>
+<li><code>BACKWARD</code></li>
+<li><code>LEFT</code></li>
+<li><code>RIGHT</code></li>
+<li><code>STOP</code></li>
+</ul>
+<p>Your Pico can receive those commands, interpret them, and control motors, servos, LEDs, sensors, or anything else connected to it.</p>
+<p>This simple USB serial connection is the foundation for debugging your programs, building PC control applications, and creating robots that respond to commands in real time.</p>
+<p>In the next tutorial we'll build on what you've learned here by using serial communication to control an actual robot.</p>

@@ -5,21 +5,16 @@ title: Blog
 
 <div id="blogs">
   <section>
-    {% assign first_post = true %}
     {% for post in paginator.posts %}
       <div class="blogpost {% cycle 'odd', 'even' %}">
       <div class="inner">
         <span class="date">{{ post.date | date_to_string }}</span>
         <h2><a href="{{ post.url }}">{{ post.title }}</a></h2>
-        {% if paginator.page == 1 and first_post %}
-          <div>{{ post.content }}</div>
-        {% else %}
-          <div>{{ post.excerpt }}</div>
-        {% endif %}
+        {% if post.image %}<a href="{{ post.url }}"><img class="main" src="{{ post.image }}" alt="" /></a>{% endif %}
+        <div>{{ post.excerpt }}</div>
         <a href="{{ post.url }}">Read more</a>
       </div>
       </div>
-      {% assign first_post = false %}
     {% endfor %}
   </section>
 

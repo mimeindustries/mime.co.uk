@@ -1,0 +1,122 @@
+---
+title: "Raspberry Pi Pico Control a Servo Motor with MicroPython (Beginner's Guide)"
+author: "Benjamin Gray"
+date: 2026-06-29 18:05:11 +0000
+layout: "post"
+canonical_url: "https://shop.mearm.com/blogs/news/raspberry-pi-pico-control-a-servo-motor-with-micropython-beginners-guide"
+source_updated: "2026-06-29T19:12:03+01:00"
+sitemap: false
+image: "/assets/blog/2026-06-29-raspberry-pi-pico-control-a-servo-motor-with-micropython-beginners-guide/main.jpg"
+description: "Arguably one of the most fun things you can do with a Raspberry Pi Pico is to control a servo motor."
+excerpt: "<p>Arguably one of the most fun things you can do with a Raspberry Pi Pico is to control a servo motor.</p>"
+---
+<p>Arguably one of the most fun things you can do with a <strong>Raspberry Pi Pico</strong> is to control a servo motor. </p>
+<p>In this short tutorial we'll cover the electrical connections, software, and commands that you need to get a hobby <strong>servo motor</strong> working with <strong>MicroPython</strong>. </p>
+<ul>
+<li>In this beginner-friendly tutorial, you'll learn how to:</li>
+<li>Connect up a hobby servo motor<br>
+</li>
+<li>Control the servo using MicroPython<br>
+</li>
+<li>Lay the foundations for controlling a robot from your Raspberry Pi</li>
+</ul>
+<h3>What You'll Need</h3>
+<ul>
+<li>Raspberry Pi Pico</li>
+<li>USB cable</li>
+<li>PC or Mac</li>
+<li>Hobby Servo Motor</li>
+<li>Connecting Cables</li>
+<li>External Power Supply (optional unless you want to lift things)</li>
+</ul>
+<p>On the software side we'll use <a title="Download Thonny at thonny.org" href="https://thonny.org/"><strong>Thonny</strong></a>, which is one of the easiest ways to program a Raspberry Pi Pico with MicroPython. If you've already used a Pico before, you're probably ready to skip ahead to the code.</p>
+<p>Otherwise, install <a title="Link to Putty a serial connection tool" href="https://putty.org/index.html">Thonny</a>, connect your Pico, and we'll get everything set up before writing our servo control program.</p>
+<p>Once your software is installed we can do the first interesting part. Installing the servo library. </p>
+<p>A library is a set of code that does a bunch of stuff behind the scenes for you. In this case it sets up the PWM duty cycle, timers, and converts pulses to angles for you. What does all that mean you ask? Well because it's a library it means you don't need to know for now, we just want to get on with the good stuff. Sure we can look into all of that at a later date. </p>
+<p>For now, in Thonny Click on Tools &gt; Manage Packages... and type micropython-servo into the search box. Click enter and select micropython-servo from the list and click install.</p>
+<p><img alt="" src="/assets/blog/2026-06-29-raspberry-pi-pico-control-a-servo-motor-with-micropython-beginners-guide/image-1.jpg"></p>
+<p>Congratulations, you've installed a library! The details of what this basic library can do, along with a short example is <a title="MicroPython Servo Library" href="https://pypi.org/project/micropython-servo/">available here</a>.</p>
+<p>Now we're going to paste in this code</p>
+<pre>import time
+from servo import Servo
+my_servo = Servo(pin_id=15)
+my_servo.write(30)
+time.sleep(2.0)
+my_servo.write(60)
+time.sleep(2.0)
+my_servo.write(90)</pre>
+<p>What this code does is</p>
+<ol>
+<li>Sets up the bits of software it will need (time and servo)</li>
+<li>Tells the pico there is a servo on pin 15</li>
+<li>Moves the servo to a 30 degree position</li>
+<li>Waits 2 seconds</li>
+<li>Moves the servo to a 60 degree position</li>
+<li>Waits 2 seconds</li>
+<li>Moves the servo to a 90 degree position</li>
+<li>that's it</li>
+</ol>
+<p>Before we run this code however we need to wire our servo up. Fortunately this too is pretty simple. </p>
+<p><img alt="" src="/assets/blog/2026-06-29-raspberry-pi-pico-control-a-servo-motor-with-micropython-beginners-guide/image-2.jpg"></p>
+<p>Since we're only watching the servo motor turn and it's not carrying any weight we can wire it to our power from the Raspberry Pi Pico. Here we're connecting the power, which is normally red to the VSYS on the pico, this takes power from the USB supply. The black (or sometimes brown) wire goes to ground, and the yellow or orange wire we call our signal wire and that is going to Pin15. </p>
+<p><strong>PLEASE NOTE: </strong>USB can't supply lots of power, so if you want to use your servo to lift something you'll need an external power supply, like a 4xAA battery pack. You can connect this up as follows:</p>
+<p><img alt="" src="/assets/blog/2026-06-29-raspberry-pi-pico-control-a-servo-motor-with-micropython-beginners-guide/image-3.jpg"></p>
+<p>Here the power goes to the battery and the ground is connected to both the battery and the Raspberry Pi Pico. We call this having a "common ground". </p>
+<p>Now that we have connected up the Pico and the servo we can upload the code.</p>
+<p>Our servo should spring to life and move through the three positions. </p>
+
+<p><iframe title="YouTube video player" src="https://www.youtube.com/embed/VsAmxR11NIM"></iframe></p>
+<p>Now we've got it moving, but ideally we don't want to have to change the code every time we want to move our servo motor. Wouldn't it be better if we could just send a signal somehow? Fortunately we also have a <a href="https://shop.mearm.com/blogs/news/raspberry-pi-pico-usb-serial-communication-with-micropython-beginners-guide" title="USB Serial with MicroPython on a Raspberry Pi Pico">tutorial on how to send commands over USB using MicroPython</a>!</p>
+<p>Now if we hash those two bits of code together we can get a USB Serial controlled servo motor.</p>
+<pre>import sys, select, time
+from machine import Pin
+from servo import Servo
+
+#say something
+print("PICO READY to move your servo")
+print("what angle should I move to?")
+
+#set up our input method 
+poll = select.poll()
+poll.register(sys.stdin, select.POLLIN)
+buf = ""
+
+#set up the LED
+
+led = Pin(25, Pin.OUT)
+
+#set up the servo
+my_servo = Servo(pin_id=15)
+
+while True:
+    
+    if poll.poll(0):
+        ch = sys.stdin.read(1)
+        if ch:
+            if ch == "\n":
+                line = buf.strip()
+                buf = ""
+                if not line:
+                    continue
+
+                try:
+                    print("You said: ",line," watch me move!")
+                    my_servo.write(int(line))
+                    led.toggle()
+                except Exception as e:
+                    print("ERROR", e, ". You Wrote: ", line, "which means you didn't give me a whole number")
+            else:
+                buf += ch
+time.sleep(0.005)</pre>
+
+
+
+
+
+
+
+
+<p>Now we can throw values into the serial monitor and watch the servo motor move to position. I've taken a short video of this. </p>
+<p><iframe title="YouTube video player" src="https://www.youtube.com/embed/M0ETSFT8lNk"></iframe></p>
+<p>So what next? Obviously we'll want to control more servo motors, but we could also control them more easily. Perhaps we could make a little graphical user interface (GUI) with a slider that could send the data over serial for us? Watch out for the next in the series. </p>
+<p>In this tutorial you've learned how to control a servo motor with MicroPython, you've also learned how to hook up servos, and how to control one over a serial connection. These are hugely useful tools for people planning to take over the world using robots.</p>
