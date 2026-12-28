@@ -1,0 +1,193 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Mirrors posts from the MeArm shop blog into _posts.
+#
+#   bin/sync_blog
+#
+# Each mirrored post has a canonical link to the shop, so search engines treat
+# the shop's copy as the original. Run it again at any time: new posts are
+# added, edited ones are updated and everything else is left alone. Edit
+# mirrored posts on the shop, as changes made here would be overwritten.
+
+require 'fileutils'
+require 'json'
+require 'net/http'
+require 'nokogiri'
+require 'time'
+require 'uri'
+
+FEED  = 'https://shop.mearm.com/blogs/news.atom'
+SINCE = Time.utc(2018, 6, 1) # earlier posts were copied across by hand
+ROOT  = File.expand_path('..', __dir__)
+
+IMAGE_TYPES = {
+  'image/jpeg' => '.jpg', 'image/png' => '.png', 'image/gif' => '.gif', 'image/webp' => '.webp'
+}.freeze
+KEEP = {
+  'a' => %w[href title], 'img' => %w[src alt], 'iframe' => %w[src title allow allowfullscreen],
+  'td' => %w[colspan rowspan], 'th' => %w[colspan rowspan]
+}.freeze
+
+def fetch(url, redirects = 5)
+  uri = URI(url)
+  raise "Refusing non-https address: #{url}" unless uri.is_a?(URI::HTTPS)
+
+  proxy = uri.find_proxy
+  response = Net::HTTP.start(uri.host, uri.port, proxy&.host, proxy&.port,
+                             use_ssl: true, open_timeout: 15, read_timeout: 30) do |http|
+    http.get(uri.request_uri, 'User-Agent' => 'mime-blog-mirror', 'Accept' => '*/*')
+  end
+  case response
+  when Net::HTTPSuccess then response
+  when Net::HTTPRedirection
+    raise "Too many redirects: #{url}" if redirects.zero?
+
+    fetch(URI.join(url, response['location']).to_s, redirects - 1)
+  else raise "#{response.code} from #{url}"
+  end
+end
+
+# Saves a picture beside the site's own and returns its path
+def save_image(url, slug, name)
+  uri = URI(url)
+  if uri.host == 'cdn.shopify.com' || uri.path.start_with?('/cdn/shop/')
+    query = URI.decode_www_form(uri.query.to_s).reject { |key, _| key == 'width' }
+    uri.query = URI.encode_www_form(query << %w[width 1400]) # no need for full-size photos
+  end
+  response = fetch(uri.to_s)
+  extension = IMAGE_TYPES[response['content-type'].to_s.split(';').first]
+  raise "Not a supported picture: #{url}" unless extension
+
+  path = "/assets/blog/#{slug}/#{name}#{extension}"
+  FileUtils.mkdir_p(File.dirname(File.join(ROOT, path)))
+  File.binwrite(File.join(ROOT, path), response.body)
+  path
+end
+
+# The shop's editor stores pasted code as grey text; make it real code
+def restore_code(html)
+  html.css('p').each do |para|
+    texts = para.xpath('.//text()').reject { |t| t.text.tr("\u00a0", ' ').strip.empty? }
+    next if texts.empty?
+    next unless texts.all? { |t| t.ancestors('span').any? { |s| s['style'].to_s.include?('rgb(128, 128, 128)') } }
+
+    para.xpath('.//text()').each { |t| t.content = t.text.delete("\n") }
+    para.css('br').each { |br| br.replace(html.document.create_text_node("\n")) }
+    code = para.text
+    previous = para.previous_element
+    if previous && previous.name == 'pre' && previous['restored']
+      previous.content = "#{previous.text}\n\n#{code}"
+      para.remove
+    else
+      pre = html.document.create_element('pre', code)
+      pre['restored'] = 'yes'
+      para.replace(pre)
+    end
+  end
+  html.css('pre').each { |pre| pre.content = pre.text.tr("\u00a0", ' ').rstrip }
+end
+
+def clean(content, slug, base)
+  html = Nokogiri::HTML.fragment(content)
+  html.css('script, style, meta, link, form, object, embed').remove
+  html.xpath('.//comment()').remove
+  restore_code(html)
+  html.css('br').each { |br| br.replace("\n") if br.parent.name == 'pre' }
+  html.css('h1').each { |heading| heading.name = 'h2' }
+  html.css('span, font, u, div').each { |node| node.replace(node.children) }
+
+  images = 0
+  html.css('*').each do |node|
+    allowed = KEEP.fetch(node.name, [])
+    node.attribute_nodes.each { |attribute| attribute.remove unless allowed.include?(attribute.name) }
+    %w[href src].each do |key|
+      next unless node[key]
+
+      address = URI.join(base, node[key].strip).to_s rescue node[key].strip
+      node[key] = address
+      node.remove_attribute(key) unless address.match?(/\A(https?:|mailto:)/i)
+    end
+    node['src'] = save_image(node['src'], slug, "image-#{images += 1}") if node.name == 'img' && node['src']
+    node['alt'] ||= '' if node.name == 'img'
+  end
+
+  # Drop the empty paragraphs and trailing line breaks used for spacing
+  html.css('p, b, strong, h2, h3').each do |node|
+    while (last = node.children.last) && (last.name == 'br' || (last.text? && last.text.tr("\u00a0", ' ').strip.empty?))
+      last.remove
+    end
+    node.remove if node.text.tr("\u00a0", ' ').strip.empty? && node.css('img, iframe').empty?
+  end
+  html
+end
+
+def summary(html)
+  text = html.css('p').map { |para| para.text.tr("\u00a0", ' ').gsub(/\s+/, ' ').strip }.find { |t| t.length > 40 }
+  text ||= html.text.gsub(/\s+/, ' ').strip
+  text.length > 240 ? "#{text[0, 240].sub(/\s+\S*\z/, '')}…" : text
+end
+
+# Stops Jekyll treating braces in a post as template code
+def escape_liquid(text)
+  text.gsub(/\{(?=[{%])/, '&#123;')
+end
+
+def key(title)
+  title.downcase.gsub(/[^a-z0-9]/, '')
+end
+
+mirrored = {}
+own_titles = []
+Dir[File.join(ROOT, '_posts', '*')].each do |file|
+  front = File.read(file, encoding: 'UTF-8')[/\A---\s*\n(.*?)\n---/m, 1].to_s
+  if (url = front[/^canonical_url: "(.*)"$/, 1])
+    mirrored[url] = { file: file, updated: front[/^source_updated: "(.*)"$/, 1] }
+  else
+    own_titles << key(front[/^title:\s*(.*)$/, 1].to_s)
+  end
+end
+
+feed = Nokogiri::XML(fetch(FEED).body)
+feed.remove_namespaces!
+entries = feed.xpath('/feed/entry')
+abort 'The shop feed has no posts in it, so nothing was changed.' if entries.empty?
+
+failed = false
+entries.each do |entry|
+  title = entry.at_xpath('title').text.strip
+  url = entry.at_xpath('link[@rel="alternate"]')['href']
+  published = Time.parse(entry.at_xpath('published').text).utc
+  updated = entry.at_xpath('updated').text.strip
+  known = mirrored[url]
+  next if published < SINCE || own_titles.include?(key(title))
+  next if known && known[:updated] == updated
+
+  begin
+    name = url.split('/').last.sub(/\A\d{6,}-/, '')
+    raise "Unexpected address: #{url}" unless name.match?(/\A[a-z0-9][a-z0-9_-]*\z/)
+
+    file = known ? known[:file] : File.join(ROOT, '_posts', "#{published.strftime('%Y-%m-%d')}-#{name}.html")
+    slug = File.basename(file, '.html')
+    html = clean(entry.at_xpath('content').text, slug, url)
+    page = Nokogiri::HTML(fetch(url).body)
+    main_image = page.at_css('meta[property="og:image:secure_url"]')
+    # The shop falls back to its logo when a post has no main picture
+    image = save_image(main_image['content'], slug, 'main') if main_image && main_image['content'].include?('/articles/')
+
+    text = summary(html)
+    front = {
+      'title' => title, 'author' => entry.at_xpath('author/name').text.strip,
+      'date' => published.strftime('%Y-%m-%d %H:%M:%S +0000'), 'layout' => 'post',
+      'canonical_url' => url, 'source_updated' => updated, 'sitemap' => false, 'image' => image,
+      'description' => text, 'excerpt' => "<p>#{escape_liquid(text.gsub('&', '&amp;').gsub('<', '&lt;'))}</p>"
+    }.compact
+    yaml = front.map { |field, value| "#{field}: #{field == 'date' ? value : JSON.generate(value)}" }.join("\n")
+    File.write(file, "---\n#{yaml}\n---\n#{escape_liquid(html.to_html.strip)}\n")
+    puts "#{known ? 'Updated' : 'Added'}: #{title}"
+  rescue StandardError => e
+    failed = true
+    warn "Skipped #{title}: #{e.message}"
+  end
+end
+exit 1 if failed

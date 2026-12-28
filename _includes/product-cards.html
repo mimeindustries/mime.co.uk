@@ -1,0 +1,9 @@
+<div class="cards">
+  {% include product-card.html href="/products/mearm-pi/" name="MeArm Pi" image="/assets/mearm/mearm-pi-product.jpg" text="MeArm Pi is a build-it-yourself robotic arm that is designed to work with the Raspberry Pi. Control it directly with a joystick or program it via the Pi." %}
+  {% include product-card.html href="/products/mearm-maker/" name="MeArm Maker" image="/assets/mearm/mearm-maker-product.jpg" text="MeArm Maker is a build-it-yourself robotic arm. Build it, then use your own controller to make it move and do your bidding!" %}
+  {% unless include.featured_only %}
+  {% include product-card.html href="/products/mearm-wifi/" name="MeArm WiFi" image="/assets/mearm/mearm-maker-product.jpg" text="MeArm WiFi is a build-it-yourself robotic arm. Make your robot arm and master Arduino!" %}
+  {% include product-card.html href="/products/mearm-microbit/" name="MeArm micro:bit" image="/assets/mearm/mearm-maker-product.jpg" text="MeArm micro:bit is a build-it-yourself robotic arm you can use with the BBC micro:bit." %}
+  {% include product-card.html href="/products/mirobot/" name="Mirobot" image="/assets/mirobot/product-shot.jpg" text="Mirobot is a build-it-yourself drawing robot kit. Put it together then use WiFi to program it straight from your browser." %}
+  {% endunless %}
+</div>

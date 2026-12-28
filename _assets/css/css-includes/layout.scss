@@ -1,0 +1,189 @@
+.inner {
+  max-width: 1128px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+section {
+  padding: 28px 0;
+
+  &.yellow {
+    background: $mime-yellow;
+    &, p, a { color: $ink; }
+  }
+  &.tint, &.grey, &.orange { background: $tint; }
+  &.darkblue {
+    background: $mime-dark-blue;
+    &, p, h2, h3 { color: #FFF; }
+    a { color: $mime-yellow; }
+  }
+  &.subhead {
+    padding: 56px 0;
+    font-size: clamp(20px, 2.2vw, 25px);
+    line-height: 1.45;
+    .inner > * { max-width: 34em; }
+    @media all and (max-width: $small) { padding: 36px 0; }
+  }
+}
+
+/* Image beside text: used by the product, education and build pages */
+.inner {
+  .left, .right {
+    width: 42%;
+    margin-bottom: 12px;
+  }
+  .left { float: left; margin-right: 5%; }
+  .right { float: right; margin-left: 5%; }
+  img.left, img.right, .left video { border-radius: $radius; }
+
+  @media all and (max-width: $small) {
+    .left, .right {
+      float: none;
+      display: block;
+      width: 100%;
+      margin: 0 0 20px;
+    }
+  }
+}
+
+/* Header */
+header {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  background: #FFF;
+  border-bottom: 1px solid $line;
+
+  @media all and (max-width: $small) { position: static; }
+
+  .menu {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    max-width: 1128px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+  .title img {
+    display: block;
+    height: 40px;
+    margin: 16px 0;
+  }
+  ul {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li { margin: 0 0 0 36px; }
+  li > a:not(.button) {
+    display: block;
+    padding: 22px 0;
+    color: $ink;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: inset 0 0 0 $mime-orange;
+
+    &:hover { color: $link; }
+  }
+  .selected > a:not(.button) { box-shadow: inset 0 -4px 0 $mime-orange; }
+
+  @media all and (max-width: 560px) {
+    .title img { height: 34px; margin: 14px 0 4px; }
+    ul { width: 100%; justify-content: space-between; }
+    li { margin: 0; }
+    li > a:not(.button) { padding: 14px 0; }
+  }
+}
+
+.has-dropdown {
+  position: relative;
+
+  .dropdown {
+    visibility: hidden;
+    opacity: 0;
+    position: absolute;
+    top: 100%;
+    left: -24px;
+    width: 340px;
+    padding: 10px;
+    background: #FFF;
+    border: 1px solid $line;
+    border-radius: 0 0 $radius $radius;
+    box-shadow: 0 16px 32px rgba($ink, 0.12);
+    transition: opacity 0.15s, visibility 0.15s;
+  }
+  .dropdown a {
+    display: flex;
+    align-items: center;
+    padding: 8px;
+    border-radius: 10px;
+    color: $text;
+    font-size: 15px;
+    line-height: 1.35;
+    text-decoration: none;
+
+    &:hover { background: $tint; }
+  }
+  .dropdown img {
+    width: 56px;
+    height: 56px;
+    margin-right: 14px;
+    object-fit: contain;
+  }
+  .dropdown strong {
+    display: block;
+    color: $ink;
+    font-size: 17px;
+  }
+
+  /* Touch screens go straight to the products page */
+  @media (hover: hover) and (min-width: $small + 1) {
+    &:hover .dropdown, &:focus-within .dropdown {
+      visibility: visible;
+      opacity: 1;
+    }
+  }
+}
+
+/* Footer */
+footer {
+  padding: 64px 0 32px;
+  background: $mime-dark-blue;
+  color: #C9D6E4;
+  font-size: 16px;
+
+  a {
+    color: #FFF;
+    text-decoration: none;
+    &:hover { color: $mime-yellow; }
+  }
+  .columns {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 40px;
+
+    @media all and (max-width: $small) {
+      grid-template-columns: repeat(3, auto);
+      gap: 32px 20px;
+      .signup { grid-column: 1 / -1; }
+    }
+  }
+  ul { margin: 0; padding: 0; list-style: none; }
+  li { margin: 0 0 10px; }
+  .logo { display: block; height: 40px; margin-bottom: 24px; }
+  label { display: block; margin-bottom: 8px; }
+  .fields { display: flex; max-width: 380px; }
+  input {
+    flex: 1;
+    min-width: 0;
+    margin-right: 8px;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 10px;
+    font: inherit;
+  }
+  .copyright { margin: 48px 0 0; font-size: 14px; }
+}

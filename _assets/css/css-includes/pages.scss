@@ -1,0 +1,181 @@
+/* Home */
+#hero {
+  padding: 72px 0;
+
+  .inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 56px;
+  }
+  p { margin: 24px 0 32px; font-size: 21px; line-height: 1.5; }
+  .button { margin: 0 10px 10px 0; }
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 24px;
+  }
+
+  @media all and (max-width: $small) {
+    padding: 40px 0;
+    .inner { grid-template-columns: 1fr; gap: 28px; }
+    p { font-size: 19px; }
+    img { aspect-ratio: 4 / 3; }
+  }
+}
+
+#kits, #testimonials, #classroom, #coverage { padding: 72px 0; }
+#kits { padding-top: 24px; }
+#kits h2, #testimonials h2 { margin-bottom: 32px; }
+
+#home2 {
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+
+  img {
+    width: 100%;
+    max-width: 760px;
+    padding: 36px 40px;
+    background: #FFF;
+    border-radius: 24px;
+  }
+}
+
+#testimonials {
+  .quotes { columns: 3; column-gap: 24px; }
+  @media all and (max-width: 1000px) { .quotes { columns: 2; } }
+  @media all and (max-width: $small) { .quotes { columns: 1; } }
+
+  blockquote {
+    break-inside: avoid;
+    margin-bottom: 24px;
+    padding: 24px;
+    background: $tint;
+    border-radius: $radius;
+    font-size: 17px;
+  }
+  p { margin: 0 0 14px; color: $ink; }
+  cite { display: block; font-size: 15px; font-style: normal; line-height: 1.4; }
+}
+
+#classroom {
+  h2 { margin-bottom: 16px; }
+  .button { margin-top: 12px; }
+}
+
+#coverage {
+  text-align: center;
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 28px 44px;
+    margin: 32px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  li { margin: 0; line-height: 0; }
+  img { height: 28px; }
+}
+
+/* Products */
+#products { padding-top: 56px; padding-bottom: 80px; }
+#products h1 { margin-bottom: 32px; }
+
+#product {
+  padding: 56px 0;
+
+  .inner { display: flow-root; }
+  .right { width: 50%; }
+  h1 { margin: 40px 0 16px; }
+  p { font-size: 21px; line-height: 1.5; margin: 0 0 24px; }
+  .notice {
+    max-width: 44%;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: $mime-yellow;
+    color: $ink;
+    font-size: 16px;
+  }
+
+  @media all and (max-width: $small) {
+    padding: 24px 0 40px;
+    .right { width: 100%; }
+    h1 { margin-top: 0; }
+    .notice { max-width: none; }
+  }
+}
+
+.explanation {
+  padding: 64px 0;
+  h2 { margin-bottom: 16px; }
+
+  @media all and (max-width: $small) { padding: 44px 0; }
+}
+
+.makeranim p { font-size: 14px; }
+
+.steps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 28px;
+  img { display: block; width: 100%; border-radius: $radius; }
+
+  @media all and (max-width: $small) { grid-template-columns: 1fr; }
+}
+
+#techSpecs {
+  .specs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px 56px;
+    margin-top: 28px;
+    @media all and (max-width: $small) { grid-template-columns: 1fr; }
+  }
+  ul { padding: 0; list-style: none; }
+  li { margin: 0; padding: 10px 0; border-bottom: 1px solid $line; }
+}
+
+/* Text pages */
+section.text p { max-width: 42em; }
+h2.start { margin: 32px 0 0; }
+
+.blogpost {
+  padding: 48px 0;
+  overflow-wrap: break-word;
+
+  .inner { max-width: 768px; }
+  .date { color: $text; font-size: 16px; }
+  h2 { margin: 6px 0 20px; }
+  .inner > div h2 { margin: 40px 0 12px; font-size: 28px; }
+  h3 { margin-top: 32px; }
+  img { border-radius: 10px; }
+  img.main { display: block; width: 100%; max-height: 380px; margin-bottom: 20px; object-fit: cover; }
+  .origin { margin-top: 32px; padding-top: 16px; border-top: 1px solid $line; font-size: 16px; }
+  table { display: block; overflow-x: auto; margin: 20px 0; border-collapse: collapse; font-size: 16px; }
+  th, td { padding: 10px 14px; border: 1px solid $line; text-align: left; vertical-align: top; }
+}
+#blogs .blogpost + .blogpost .inner::before {
+  content: '';
+  display: block;
+  margin-bottom: 48px;
+  border-top: 1px solid $line;
+}
+#blogs section { padding: 0; }
+.pagination {
+  max-width: 768px;
+  padding-bottom: 72px;
+  a, em, span { display: inline-block; padding: 6px 8px; }
+  em { border-radius: 8px; background: $ink; color: #FFF; font-style: normal; min-width: 34px; text-align: center; }
+}
+
+.pressPhotos {
+  a { display: inline-block; margin: 0 12px 12px 0; }
+  a img { display: block; border-radius: 8px; }
+  img[height="60"] { height: 60px; border-radius: 0; }
+}

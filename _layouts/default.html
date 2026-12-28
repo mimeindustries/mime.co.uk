@@ -28,54 +28,33 @@
         <meta name="msapplication-TileColor" content="#ffffff">
         <meta name="msapplication-TileImage" content="/assets/favicon/ms-icon-144x144.png">
         <meta name="theme-color" content="#ffffff">
-        <title>{{ site.title }} - Technology kits for kids{% if page.title != 'Home' %} :: {{ page.title }}{% endif %}</title>
+        <title>{{ site.title }} - Build-it-yourself technology kits{% if page.title != 'Home' %} :: {{ page.title }}{% endif %}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="description" content="{{ site.description }}">
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+        <meta name="description" content="{{ page.description | default: site.description | strip_newlines | escape }}">
+        {% if page.canonical_url %}<link rel="canonical" href="{{ page.canonical_url }}">{% endif %}
 
 {% stylesheet main.css %}
-{% javascript slideshow.js %}
 
     </head>
     <body>
         <div id="main"{% if page.pageclass %} class="{{page.pageclass}}"{%endif%}>
           <header>
             <div class="menu">
-              <h1 class="title"><a href="/"><img src="/assets/logo.svg" alt="Mime Industries" /></a></h1>
+              <a class="title" href="/"><img src="/assets/img/mime_logo_colour.svg" alt="Mime Industries" /></a>
               <ul>
-                <li{% if page.url contains '/products/' %} class="selected"{% endif %}><a class="products" href="/products/">Products</a>
+                <li class="has-dropdown{% if page.url contains '/products/' %} selected{% endif %}"><a href="/products/">Products</a>
+                  <div class="dropdown">
+                    <a href="/products/mearm-pi/"><img src="/assets/img/mearmPiDropdown.jpg" alt="" /><span><strong>MeArm Pi</strong>The Robot Arm for Raspberry Pi</span></a>
+                    <a href="/products/mearm-maker/"><img src="/assets/img/mearmMakerDropdown.jpg" alt="" /><span><strong>MeArm Maker</strong>Bring your own controller</span></a>
+                    <a href="/products/mearm-wifi/"><img src="/assets/img/mearmMakerDropdown.jpg" alt="" /><span><strong>MeArm WiFi</strong>Arduino Compatible with WiFi</span></a>
+                    <a href="/products/mearm-microbit/"><img src="/assets/img/mearmMakerDropdown.jpg" alt="" /><span><strong>MeArm micro:bit</strong>Add a micro:bit and explore robotics</span></a>
+                    <a href="/products/mirobot/"><img src="/assets/img/mirobotDropdown.jpg" alt="" /><span><strong>Mirobot</strong>The WiFi Drawing Robot</span></a>
+                  </div>
                 </li>
                 <li{% if page.url contains '/education/' %} class="selected"{% endif %}><a href="/education/">Education</a></li>
                 <li{% if page.url contains '/build/' %} class="selected"{% endif %}><a href="https://shop.mearm.com/pages/mearm-build-instructions">Build</a></li>
                 <li><a href="https://shop.mearm.com/" class="button">Buy</a></li>
               </ul>
-            </div>
-            <div id="productsDropdown">
-              <div class="productMenu">
-                <a href="/products/mearm-pi/">
-                  <img src="/assets/img/mearmPiDropdown.jpg" /><div><strong>MeArm Pi</strong><p>The Robot Arm for Raspberry Pi</p></div>
-                </a>
-              </div>
-              <div class="productMenu">
-                <a href="/products/mearm-maker/">
-                  <img src="/assets/img/mearmMakerDropdown.jpg" /><div><strong>MeArm Maker</strong><p>Bring your own controller</p></div>
-                </a>
-              </div>
-              <div class="productMenu">
-                <a href="/products/mearm-wifi/">
-                  <img src="/assets/img/mearmMakerDropdown.jpg" /><div><strong>MeArm Wifi</strong><p>Arduino Compatible with WiFi</p></div>
-                </a>
-              </div>
-              <div class="productMenu">
-                <a href="/products/mearm-microbit/">
-                  <img src="/assets/img/mearmMakerDropdown.jpg" /><div><strong>MeArm micro:bit</strong><p>Add a micro:bit and explore robotics</p></div>
-                </a>
-              </div>
-              <div class="productMenu">
-                <a href="/products/mirobot/">
-                  <img src="/assets/img/mirobotDropdown.jpg" /><div><strong>Mirobot</strong><p>The WiFi Drawing Robot for Kids</p></div>
-                </a>
-              </div>
             </div>
           </header>
           <div id="content">
@@ -83,51 +62,31 @@
           </div>
           <footer>
             <div class="inner">
-              <div class="social">
-                <span class="links">
-                  <a href="https://twitter.com/mimeindustries">
-                    <span class="fa-stack fa">
-                      <i class="fa fa-circle fa-inverse fa-stack-2x"></i>
-                      <i class="fa fa-twitter fa-stack-1x"></i>
-                    </span>
-                  </a>
-                  <a href="https://github.com/mimeindustries"><i class="fa fa-2x fa-github fa-inverse" ></i></a>
-                  <a href="https://www.facebook.com/mimeindustries/">
-                    <span class="fa-stack fa">
-                      <i class="fa fa-circle fa-inverse fa-stack-2x"></i>
-                      <i class="fa fa-facebook fa-stack-1x"></i>
-                    </span>
-                  </a>
-                  <a href="https://www.youtube.com/results?search_query=mimeindustries">
-                    <span class="fa-stack fa">
-                      <i class="fa fa-circle fa-inverse fa-stack-2x"></i>
-                      <i class="fa fa-youtube fa-stack-1x"></i>
-                    </span>
-                  </a>
-                </span>
-                <span class="signup" id="signup">
+              <div class="columns">
+                <div class="signup">
+                  <img class="logo" src="/assets/logo.svg" alt="Mime Industries" />
                   <form action="https://eepurl.com/yihHT" method="get" name="mc-embedded-subscribe-form" target="_blank">
-                    <p>Register your email to be kept up to date...</p>
-                    <input type="email" placeholder="your@email.com" name="EMAIL">
-                    <button>Register</button>
+                    <label for="signup-email">Register your email to be kept up to date</label>
+                    <div class="fields">
+                      <input type="email" id="signup-email" placeholder="your@email.com" name="EMAIL">
+                      <button class="button">Register</button>
+                    </div>
                   </form>
-                </span>
-              </div>
-              <div class="footlinks">
-                <img class="logo" src="/assets/logo.svg" alt="Mime Industries" />
-              </div>
-              <div class="footlinks">
+                </div>
                 <ul>
                   <li><a href="/about/">About</a></li>
                   <li><a href="/blog/">News</a></li>
-                  <li><a href="https://shop.mearm.com/">Buy</a></li>
+                  <li><a href="/contact/">Contact</a></li>
                 </ul>
-              </div>
-              <div class="footlinks">
                 <ul>
+                  <li><a href="https://shop.mearm.com/">Buy</a></li>
                   <li><a href="https://shop.mearm.com/pages/mearm-build-instructions">Build</a></li>
                   <li><a href="https://github.com/mimeindustries">Open Source</a></li>
-                  <li><a href="/contact/">Contact</a></li>
+                </ul>
+                <ul>
+                  <li><a href="https://twitter.com/mimeindustries">Twitter</a></li>
+                  <li><a href="https://www.facebook.com/mimeindustries/">Facebook</a></li>
+                  <li><a href="https://www.youtube.com/results?search_query=mimeindustries">YouTube</a></li>
                 </ul>
               </div>
               <p class="copyright">&copy; 2026 Mime Industries Ltd</p>
@@ -135,25 +94,5 @@
           </footer>
         </div>
 
-    <script type="text/javascript">
-function initshrink() {
-  document.addEventListener('scroll', function(e){
-    var distanceY = window.pageYOffset || document.documentElement.scrollTop;
-    document.querySelector("header").className = (distanceY > 200 ? "small" : '');
-  });
-}
-initshrink();
-
-var showProductMenu = function(){
-  document.querySelector('#productsDropdown').style.display = 'block';
-}
-var hideProductMenu = function(){
-  document.querySelector('#productsDropdown').style.display = 'none';
-}
-document.querySelector('header .products').addEventListener('mouseenter', showProductMenu);
-document.querySelector('header .products').addEventListener('touchstart', showProductMenu);
-document.querySelector('header').addEventListener('mouseleave', hideProductMenu);
-
-    </script>
     </body>
 </html>

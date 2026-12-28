@@ -6,7 +6,9 @@ layout: default
   <div class="inner">
     <span class="date">{{ page.date | date_to_string }}</span>
     <h2><a href="{{ page.url }}">{{ page.title }}</a></h2>
+    {% if page.image %}{% unless content contains '<img' %}<img class="main" src="{{ page.image }}" alt="" />{% endunless %}{% endif %}
     <div>{{ content }}</div>
+    {% if page.canonical_url %}<p class="origin">First published on the <a href="{{ page.canonical_url }}">MeArm blog</a>.</p>{% endif %}
   </div>
 </div>
 
