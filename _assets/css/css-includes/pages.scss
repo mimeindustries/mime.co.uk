@@ -117,7 +117,11 @@
   @media all and (max-width: $small) { padding: 44px 0; }
 }
 
-.makeranim p { font-size: 14px; }
+.shortvideo iframe[src*="youtube"] {
+  max-width: 300px;
+  margin: 0 auto;
+  aspect-ratio: 9 / 16;
+}
 
 .steps {
   display: grid;
