@@ -52,16 +52,15 @@ section.darkblue a.button { color: $ink; }
 #apps { background-image: url('/assets/bg/apps.jpg'); }
 #notfound { background-image: url('/assets/bg/mearmLeader.jpg'); }
 
-/* Product cards: two large, then three across */
+/* Product cards: two across, with a last odd one full width */
 .cards {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 24px;
 
   @media all and (max-width: $small) { display: block; }
 }
 .card {
-  grid-column: span 2;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -72,7 +71,7 @@ section.darkblue a.button { color: $ink; }
   text-decoration: none;
   transition: border-color 0.15s, box-shadow 0.15s;
 
-  &:nth-child(-n+2) { grid-column: span 3; }
+  &:last-child:nth-child(odd) { grid-column: span 2; }
 
   &:hover {
     border-color: $mime-light-blue;
